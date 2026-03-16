@@ -1,0 +1,866 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>eFootball AZ - Turnir Püşkatması</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&family=Oswald:wght@400;500;600;700&display=swap');
+
+        :root {
+            /* eFootball Kiberidman Neon Rəngləri */
+            --bg-dark: #02050a;
+            --efootball-blue: #0b1530;
+            --efootball-light-blue: #0055ff;
+            --efootball-cyan: #00d4ff;
+            --efootball-yellow: #fde100;
+            --text-light: #ffffff;
+            --glass-bg: rgba(11, 21, 48, 0.75);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            background-image: 
+                radial-gradient(circle at 50% 0%, #11255c 0%, var(--bg-dark) 60%),
+                linear-gradient(45deg, rgba(253, 225, 0, 0.02) 25%, transparent 25%, transparent 75%, rgba(253, 225, 0, 0.02) 75%, rgba(253, 225, 0, 0.02)),
+                linear-gradient(45deg, rgba(0, 212, 255, 0.02) 25%, transparent 25%, transparent 75%, rgba(0, 212, 255, 0.02) 75%, rgba(0, 212, 255, 0.02));
+            background-size: 100% 100%, 60px 60px, 60px 60px;
+            background-position: 0 0, 0 0, 30px 30px;
+            color: var(--text-light);
+            font-family: 'Montserrat', sans-serif;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* --- SPLASH SCREEN --- */
+        #splashScreen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at center, #0b1530 0%, #02050a 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            transition: opacity 0.6s ease-in-out, visibility 0.6s;
+            overflow: hidden;
+            padding: 20px;
+        }
+
+        .splash-content {
+            text-align: center;
+            animation: pulseIn 1.5s cubic-bezier(0.19, 1, 0.22, 1) forwards;
+            width: 100%;
+        }
+
+        @keyframes pulseIn {
+            0% { transform: scale(0.8); opacity: 0; filter: blur(10px); }
+            50% { transform: scale(1.05); filter: blur(0); }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        #splashScreen h1 {
+            font-family: 'Oswald', sans-serif;
+            font-size: clamp(2.5rem, 9vw, 6.5rem);
+            color: var(--efootball-yellow);
+            text-transform: uppercase;
+            letter-spacing: clamp(1px, 2vw, 6px); 
+            margin-bottom: 5px;
+            text-shadow: 0 0 30px rgba(253, 225, 0, 0.8), 0 0 10px rgba(253, 225, 0, 0.5);
+            line-height: 1.1;
+        }
+
+        #splashScreen p {
+            font-family: 'Montserrat', sans-serif;
+            font-size: clamp(0.9rem, 3.5vw, 1.5rem);
+            color: #00d4ff;
+            letter-spacing: clamp(3px, 1vw, 8px);
+            text-transform: uppercase;
+            font-weight: 700;
+            text-shadow: 0 0 15px rgba(0, 212, 255, 0.5);
+        }
+
+        /* --- MAIN APP --- */
+        #mainApp {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 40px 15px;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.8s ease-in;
+            min-height: 100vh;
+        }
+
+        .container {
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(0, 212, 255, 0.15);
+            border-top: 4px solid var(--efootball-yellow);
+            border-bottom: 4px solid var(--efootball-cyan);
+            border-radius: 12px;
+            padding: 35px;
+            width: 100%;
+            max-width: 950px;
+            box-shadow: 0 30px 60px rgba(0,0,0,0.8), inset 0 0 40px rgba(0, 85, 255, 0.15);
+            position: relative;
+        }
+
+        /* Neon xətt animasiyası */
+        .container::before {
+            content: '';
+            position: absolute;
+            top: -4px; left: 0; right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, transparent, var(--efootball-yellow), var(--efootball-cyan), transparent);
+            border-radius: 12px 12px 0 0;
+            animation: scanline 3s linear infinite;
+        }
+
+        @keyframes scanline {
+            0% { background-position: -950px 0; }
+            100% { background-position: 950px 0; }
+        }
+
+        .title {
+            font-family: 'Oswald', sans-serif;
+            text-align: center;
+            font-size: clamp(2rem, 5vw, 3.2rem);
+            color: #ffffff;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 35px;
+            text-shadow: 0 0 20px rgba(255,255,255,0.2);
+            display: flex;
+            flex-direction: column;
+            line-height: 1.1;
+        }
+
+        .title span {
+            color: var(--efootball-yellow);
+            font-size: clamp(1.1rem, 2.5vw, 1.6rem);
+            letter-spacing: 6px;
+            margin-top: 10px;
+            font-weight: 700;
+            text-shadow: 0 0 15px rgba(253, 225, 0, 0.5);
+        }
+
+        /* --- CONTROLS --- */
+        .controls {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-bottom: 30px;
+            background: rgba(0,0,0,0.6);
+            padding: 15px 30px;
+            border-radius: 8px;
+            border-left: 5px solid var(--efootball-cyan);
+            box-shadow: inset 0 0 20px rgba(0, 0, 0, 0.5);
+        }
+
+        .controls label {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: #e0e0e0;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-right: 20px;
+        }
+
+        select {
+            padding: 10px 25px;
+            font-family: 'Oswald', sans-serif;
+            font-size: 1.3rem;
+            background-color: #0b1530;
+            color: var(--efootball-yellow);
+            border: 2px solid var(--efootball-cyan);
+            border-radius: 6px;
+            outline: none;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 0 10px rgba(0, 212, 255, 0.2);
+        }
+
+        select:focus, select:hover {
+            border-color: var(--efootball-yellow);
+            box-shadow: 0 0 15px rgba(253, 225, 0, 0.4);
+            color: #fff;
+        }
+
+        /* --- INPUTS --- */
+        .inputs-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr); 
+            gap: 15px;
+            margin-bottom: 40px;
+            width: 100%;
+        }
+
+        input {
+            width: 100%;
+            padding: 15px 12px;
+            background-color: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-bottom: 3px solid var(--efootball-cyan);
+            border-radius: 6px 6px 0 0;
+            color: #ffffff; 
+            font-family: 'Montserrat', sans-serif;
+            font-size: clamp(0.9rem, 2vw, 1.1rem); 
+            font-weight: 700;
+            text-align: center;
+            transition: all 0.3s ease;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        input:focus {
+            background-color: rgba(0, 212, 255, 0.1);
+            border-bottom-color: var(--efootball-yellow);
+            outline: none;
+            box-shadow: 0 15px 25px -10px rgba(253, 225, 0, 0.4);
+            transform: translateY(-3px);
+        }
+
+        /* --- BUTTONS --- */
+        .btn-container {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        button.action-btn {
+            border: none;
+            padding: 16px 45px;
+            font-family: 'Oswald', sans-serif;
+            font-size: 1.4rem;
+            border-radius: 8px;
+            cursor: pointer;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            font-weight: 700;
+            transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+            position: relative;
+            z-index: 1;
+            overflow: hidden;
+        }
+
+        /* Düymə parlaması effekti */
+        button.action-btn::after {
+            content: '';
+            position: absolute;
+            top: 0; left: -100%; width: 50%; height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+            transform: skewX(-20deg);
+            transition: 0.5s;
+        }
+
+        button.action-btn:hover:not(:disabled)::after {
+            left: 150%;
+        }
+
+        #drawBtn {
+            background: linear-gradient(45deg, #fde100, #ffb300);
+            color: #000;
+            box-shadow: 0 5px 25px rgba(253, 225, 0, 0.4);
+        }
+
+        #drawBtn:hover:not(:disabled) {
+            transform: translateY(-4px) scale(1.03);
+            box-shadow: 0 12px 30px rgba(253, 225, 0, 0.6);
+        }
+
+        #downloadBtn {
+            background: linear-gradient(45deg, #00d4ff, #0055ff);
+            color: #fff;
+            box-shadow: 0 5px 25px rgba(0, 212, 255, 0.4);
+            display: none;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.5);
+        }
+
+        #downloadBtn:hover {
+            transform: translateY(-4px) scale(1.03);
+            box-shadow: 0 12px 30px rgba(0, 212, 255, 0.6);
+        }
+
+        button:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+            transform: none !important;
+            box-shadow: none !important;
+            filter: grayscale(100%);
+        }
+
+        /* --- EXPORT AREA & MATCH CARDS --- */
+        #exportArea {
+            margin-top: 50px;
+            width: 100%;
+            position: relative;
+            transition: all 0.3s ease;
+            border-radius: 12px;
+        }
+
+        #exportHeader {
+            display: none;
+            text-align: center;
+            margin-bottom: 45px;
+            font-family: 'Oswald', sans-serif;
+            position: relative;
+        }
+
+        #exportHeader h2 {
+            font-size: 3.8rem;
+            color: #ffffff; 
+            letter-spacing: 4px;
+            text-transform: uppercase;
+            margin-bottom: 5px;
+            line-height: 1;
+            text-shadow: 0 0 25px rgba(255,255,255,0.5);
+        }
+
+        #exportHeader p {
+            font-family: 'Montserrat', sans-serif;
+            color: var(--efootball-yellow);
+            font-size: 1.3rem;
+            letter-spacing: 6px;
+            text-transform: uppercase;
+            font-weight: 800;
+            text-shadow: 0 0 10px rgba(253, 225, 0, 0.5);
+        }
+
+        .results-container {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .match-card {
+            background: linear-gradient(90deg, rgba(11, 21, 48, 0.95) 0%, rgba(20, 40, 90, 0.85) 100%);
+            border: 1px solid rgba(0, 212, 255, 0.2);
+            border-left: 5px solid var(--efootball-yellow);
+            padding: 16px 20px;
+            border-radius: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            opacity: 0;
+            transform: scale(0.95) translateY(15px);
+            animation: popIn 0.5s forwards cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.6);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .match-card::after {
+            content: '';
+            position: absolute;
+            top: 0; right: 0; bottom: 0; width: 30%;
+            background: linear-gradient(90deg, transparent, rgba(0, 212, 255, 0.05));
+            pointer-events: none;
+        }
+
+        .match-card:hover {
+            border-color: rgba(0, 212, 255, 0.6);
+            background: linear-gradient(90deg, rgba(13, 27, 63, 1) 0%, rgba(26, 51, 115, 1) 100%);
+            box-shadow: 0 10px 25px rgba(0, 212, 255, 0.2);
+        }
+
+        @keyframes popIn {
+            to { opacity: 1; transform: scale(1) translateY(0); }
+        }
+
+        .player {
+            font-size: clamp(1.2rem, 3.5vw, 1.5rem); 
+            font-weight: 800; 
+            width: 42%; 
+            text-align: center;
+            color: #ffffff; 
+            text-shadow: 0 0 12px rgba(255,255,255,0.5); 
+            padding: 0 10px;
+            white-space: nowrap; 
+            overflow: hidden; 
+            text-overflow: ellipsis; 
+            position: relative;
+            z-index: 2;
+        }
+
+        .rolling-text {
+            color: var(--efootball-cyan);
+            text-shadow: 0 0 10px rgba(0, 212, 255, 0.6);
+            filter: blur(0.5px);
+        }
+
+        .locked-in {
+            color: var(--efootball-yellow) !important; 
+            text-shadow: 0 0 20px rgba(253, 225, 0, 0.6); 
+            animation: lockPop 0.5s forwards cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        @keyframes lockPop {
+            0% { transform: scale(1.2); color: #fff; filter: brightness(2); }
+            100% { transform: scale(1); color: var(--efootball-yellow); filter: brightness(1); }
+        }
+
+        .vs-badge {
+            background: #02050a;
+            border: 2px solid var(--efootball-cyan); 
+            border-radius: 8px;
+            width: 10%; 
+            min-width: 45px;
+            height: 45px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: 'Oswald', sans-serif;
+            font-size: 1.3rem;
+            color: var(--efootball-cyan); 
+            font-weight: 700;
+            box-shadow: 0 0 15px rgba(0, 212, 255, 0.3), inset 0 0 8px rgba(0, 212, 255, 0.2);
+            z-index: 2;
+        }
+
+        #exportFooter {
+            display: none;
+            text-align: center;
+            margin-top: 50px;
+            padding-top: 25px;
+            border-top: 1px solid rgba(255, 255, 255, 0.15);
+            font-size: 1.2rem;
+            color: #90a4ae;
+            font-family: 'Montserrat', sans-serif;
+            font-weight: 600;
+        }
+
+        #exportFooter span {
+            color: var(--efootball-yellow);
+            font-weight: 800;
+            text-shadow: 0 0 5px rgba(253, 225, 0, 0.3);
+        }
+
+        /* --- EXPORT (ŞƏKİL) REJİMİ - TƏMİZ, PARLAQ VƏ LƏKƏSİZ --- */
+        #exportArea.export-mode {
+            background-color: #040812;
+            background-image: 
+                radial-gradient(circle at 50% 0%, #0d1b3f 0%, #040812 70%);
+            padding: 60px 50px;
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            border-top: 8px solid var(--efootball-yellow);
+            box-shadow: inset 0 0 100px rgba(0,0,0,1);
+            width: 1000px !important; 
+            min-width: 1000px !important;
+            max-width: none !important;
+        }
+
+        #exportArea.export-mode .match-card {
+            background: linear-gradient(90deg, #0b1530 0%, #11255c 100%); 
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-left: 8px solid var(--efootball-yellow);
+            padding: 22px 30px;
+            box-shadow: none; 
+        }
+        
+        #exportArea.export-mode .player {
+            font-size: 1.9rem; 
+            font-weight: 800;
+            color: #ffffff; 
+            text-shadow: none; /* html2canvas xətalarının qarşısını almaq üçün kölgə ləğv edilir */
+        }
+        
+        #exportArea.export-mode .locked-in {
+            color: #fde100 !important; 
+        }
+
+        #exportArea.export-mode .vs-badge {
+            min-width: 55px;
+            height: 55px;
+            font-size: 1.7rem;
+            background: #02050a;
+            color: #00d4ff; 
+            border-color: #00d4ff;
+        }
+
+        @media (max-width: 600px) {
+            .controls { flex-direction: column; align-items: stretch; border-left: none; border-top: 4px solid var(--efootball-cyan);}
+            .controls label { margin-bottom: 12px; margin-right: 0; text-align: center; }
+            .container { padding: 25px 15px; } 
+            .inputs-grid { grid-template-columns: repeat(2, 1fr); gap: 12px; } 
+            .player { font-size: 1rem; }
+            .vs-badge { min-width: 35px; height: 35px; font-size: 1.1rem; }
+            .btn-container { flex-direction: column; gap: 15px; }
+            button.action-btn { width: 100%; }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="splashScreen">
+        <div class="splash-content">
+            <h1>EFOOTBALL AZ</h1>
+            <p>Rəsmi Püşkatma</p>
+        </div>
+    </div>
+
+    <div id="mainApp">
+        <div class="container">
+            <h1 class="title">TURNİR PÜŞKATMASI <span>EFOOTBALL AZ</span></h1>
+            
+            <div class="controls" id="controlsArea">
+                <label for="playerCount">İştirakçı sayı:</label>
+                <select id="playerCount">
+                    <option value="4">4</option>
+                    <option value="6">6</option>
+                    <option value="8" selected>8</option>
+                    <option value="10">10</option>
+                    <option value="12">12</option>
+                    <option value="14">14</option>
+                    <option value="16">16</option>
+                    <option value="32">32</option>
+                </select>
+            </div>
+
+            <div id="nameInputs" class="inputs-grid"></div>
+
+            <div class="btn-container" id="buttonsArea">
+                <button id="drawBtn" class="action-btn">PÜŞKÜ AT</button>
+                <button id="downloadBtn" class="action-btn">ŞƏKLİ YÜKLƏ</button>
+            </div>
+
+            <div id="exportArea">
+                <div id="exportHeader">
+                    <h2>RƏSMİ NƏTİCƏLƏR</h2>
+                    <p>EFootball AZ Turniri</p>
+                </div>
+                
+                <div id="results" class="results-container"></div>
+
+                <div id="exportFooter">
+                    Tarix: <span id="exportDate"></span> | Konami eFootball Formatı © <span>EFOOTBALL AZ</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- SƏS EFFEKTLƏRİ ---
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        let audioCtx;
+
+        function initAudio() {
+            if (!audioCtx) audioCtx = new AudioContext();
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+        }
+
+        function playTick() {
+            if (!audioCtx) return;
+            const osc = audioCtx.createOscillator();
+            const gainNode = audioCtx.createGain();
+            osc.type = 'triangle'; 
+            osc.frequency.setValueAtTime(900, audioCtx.currentTime);
+            osc.frequency.exponentialRampToValueAtTime(200, audioCtx.currentTime + 0.03);
+            gainNode.gain.setValueAtTime(0.03, audioCtx.currentTime);
+            gainNode.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.03);
+            osc.connect(gainNode);
+            gainNode.connect(audioCtx.destination);
+            osc.start();
+            osc.stop(audioCtx.currentTime + 0.03);
+        }
+
+        function playDing() {
+            if (!audioCtx) return;
+            const osc = audioCtx.createOscillator();
+            const gainNode = audioCtx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(1200, audioCtx.currentTime);
+            gainNode.gain.setValueAtTime(0.15, audioCtx.currentTime);
+            gainNode.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.5);
+            osc.connect(gainNode);
+            gainNode.connect(audioCtx.destination);
+            osc.start();
+            osc.stop(audioCtx.currentTime + 0.5);
+        }
+
+        function playVictorySound() {
+            if (!audioCtx) return;
+            // Efootball bitiş fitişi effekti üçün kompleks bir səs (Tada!)
+            const osc1 = audioCtx.createOscillator();
+            const osc2 = audioCtx.createOscillator();
+            const gainNode = audioCtx.createGain();
+            
+            osc1.type = 'square';
+            osc2.type = 'triangle';
+            
+            osc1.frequency.setValueAtTime(440, audioCtx.currentTime); // A4
+            osc1.frequency.setValueAtTime(554.37, audioCtx.currentTime + 0.1); // C#5
+            osc1.frequency.setValueAtTime(659.25, audioCtx.currentTime + 0.2); // E5
+            
+            osc2.frequency.setValueAtTime(880, audioCtx.currentTime); 
+            osc2.frequency.setValueAtTime(1108.73, audioCtx.currentTime + 0.1); 
+            osc2.frequency.setValueAtTime(1318.51, audioCtx.currentTime + 0.2); 
+
+            gainNode.gain.setValueAtTime(0, audioCtx.currentTime);
+            gainNode.gain.linearRampToValueAtTime(0.15, audioCtx.currentTime + 0.05);
+            gainNode.gain.setValueAtTime(0.15, audioCtx.currentTime + 0.3);
+            gainNode.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 1.5);
+
+            osc1.connect(gainNode);
+            osc2.connect(gainNode);
+            gainNode.connect(audioCtx.destination);
+
+            osc1.start();
+            osc2.start();
+            osc1.stop(audioCtx.currentTime + 1.5);
+            osc2.stop(audioCtx.currentTime + 1.5);
+        }
+
+        // --- SPLASH SCREEN ---
+        window.addEventListener('load', () => {
+            setTimeout(() => {
+                const splash = document.getElementById('splashScreen');
+                const main = document.getElementById('mainApp');
+                splash.style.opacity = '0';
+                setTimeout(() => {
+                    splash.style.visibility = 'hidden';
+                    splash.style.display = 'none';
+                    main.style.visibility = 'visible';
+                    main.style.opacity = '1';
+                }, 600);
+            }, 1800); 
+        });
+
+        // --- DOM Elementləri ---
+        const playerCountSelect = document.getElementById('playerCount');
+        const nameInputsContainer = document.getElementById('nameInputs');
+        const drawBtn = document.getElementById('drawBtn');
+        const downloadBtn = document.getElementById('downloadBtn');
+        const resultsContainer = document.getElementById('results');
+
+        // --- Yaddaş (Local Storage) Məntiqi ---
+        const STORAGE_KEY_PREFIX = 'efootball_az_players_';
+        const STORAGE_COUNT_KEY = 'efootball_az_count';
+
+        function savePlayersToStorage() {
+            const count = parseInt(playerCountSelect.value);
+            const inputs = document.querySelectorAll('.player-input');
+            const players = Array.from(inputs).map(inp => inp.value);
+            localStorage.setItem(STORAGE_KEY_PREFIX + count, JSON.stringify(players));
+        }
+
+        function loadPlayersFromStorage(count) {
+            const savedData = localStorage.getItem(STORAGE_KEY_PREFIX + count);
+            return savedData ? JSON.parse(savedData) : null;
+        }
+
+        function generateInputs() {
+            nameInputsContainer.innerHTML = '';
+            resultsContainer.innerHTML = '';
+            downloadBtn.style.display = 'none'; 
+            drawBtn.disabled = false;
+            
+            const count = parseInt(playerCountSelect.value);
+            const savedPlayers = loadPlayersFromStorage(count);
+            
+            for(let i = 1; i <= count; i++) {
+                const input = document.createElement('input');
+                input.type = 'text';
+                input.placeholder = `Oyunçu ${i}`;
+                input.className = 'player-input';
+                
+                if (savedPlayers && savedPlayers[i - 1]) {
+                    input.value = savedPlayers[i - 1];
+                }
+
+                input.addEventListener('input', savePlayersToStorage);
+                nameInputsContainer.appendChild(input);
+            }
+        }
+
+        const savedCount = localStorage.getItem(STORAGE_COUNT_KEY);
+        if (savedCount) {
+            playerCountSelect.value = savedCount;
+        }
+
+        playerCountSelect.addEventListener('change', () => {
+            localStorage.setItem(STORAGE_COUNT_KEY, playerCountSelect.value);
+            generateInputs();
+        });
+
+        generateInputs();
+
+        // --- PÜŞKATMA VƏ ANİMASİYA ---
+        drawBtn.addEventListener('click', () => {
+            initAudio(); 
+            
+            const inputs = document.querySelectorAll('.player-input');
+            let players = [];
+            
+            inputs.forEach(inp => {
+                if(inp.value.trim() !== '') {
+                    players.push(inp.value.trim());
+                } else {
+                    players.push(inp.placeholder);
+                }
+            });
+
+            // Fisher-Yates Qarışdırma
+            for (let i = players.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [players[i], players[j]] = [players[j], players[i]];
+            }
+
+            resultsContainer.innerHTML = '';
+            drawBtn.disabled = true;
+            downloadBtn.style.display = 'none';
+            playerCountSelect.disabled = true;
+
+            let matchIndex = 0;
+
+            function fireConfetti() {
+                var duration = 3 * 1000;
+                var animationEnd = Date.now() + duration;
+                var defaults = { startVelocity: 30, spread: 360, ticks: 60, zIndex: 0 };
+
+                function randomInRange(min, max) {
+                    return Math.random() * (max - min) + min;
+                }
+
+                var interval = setInterval(function() {
+                    var timeLeft = animationEnd - Date.now();
+
+                    if (timeLeft <= 0) {
+                        return clearInterval(interval);
+                    }
+
+                    var particleCount = 50 * (timeLeft / duration);
+                    confetti(Object.assign({}, defaults, { particleCount, origin: { x: randomInRange(0.1, 0.3), y: Math.random() - 0.2 }, colors: ['#fde100', '#00d4ff', '#0055ff'] }));
+                    confetti(Object.assign({}, defaults, { particleCount, origin: { x: randomInRange(0.7, 0.9), y: Math.random() - 0.2 }, colors: ['#fde100', '#00d4ff', '#ffffff'] }));
+                }, 250);
+            }
+
+            function animateNextMatch() {
+                if (matchIndex >= players.length) {
+                    drawBtn.disabled = false;
+                    playerCountSelect.disabled = false;
+                    downloadBtn.style.display = 'inline-block'; 
+                    
+                    // Final Həyəcanı
+                    playVictorySound();
+                    fireConfetti();
+                    return;
+                }
+
+                const player1 = players[matchIndex];
+                const finalPlayer2 = players[matchIndex + 1];
+                const remainingOpponents = players.slice(matchIndex + 1);
+
+                const matchCard = document.createElement('div');
+                matchCard.className = 'match-card';
+                matchCard.dataset.p1 = player1;
+                matchCard.dataset.p2 = finalPlayer2;
+                
+                const p1Span = document.createElement('span');
+                p1Span.className = 'player';
+                p1Span.textContent = player1;
+                
+                const vsBadge = document.createElement('div');
+                vsBadge.className = 'vs-badge';
+                vsBadge.textContent = 'VS';
+
+                const p2Span = document.createElement('span');
+                p2Span.className = 'player rolling-text';
+                p2Span.textContent = '...'; 
+
+                matchCard.appendChild(p1Span);
+                matchCard.appendChild(vsBadge);
+                matchCard.appendChild(p2Span);
+                resultsContainer.appendChild(matchCard);
+                
+                matchCard.scrollIntoView({ behavior: 'smooth', block: 'end' });
+
+                const isLastMatch = (remainingOpponents.length === 1);
+                const maxRolls = isLastMatch ? 5 : 10; 
+                const speed = isLastMatch ? 60 : 70; 
+
+                let rollCount = 0;
+                const rollInterval = setInterval(() => {
+                    playTick();
+                    const randomName = remainingOpponents[Math.floor(Math.random() * remainingOpponents.length)];
+                    p2Span.textContent = randomName;
+                    
+                    rollCount++;
+                    if (rollCount >= maxRolls) {
+                        clearInterval(rollInterval);
+                        p2Span.textContent = finalPlayer2; 
+                        p2Span.classList.remove('rolling-text');
+                        p2Span.classList.add('locked-in');
+                        playDing();
+                        
+                        matchIndex += 2;
+                        setTimeout(animateNextMatch, 400); 
+                    }
+                }, speed); 
+            }
+
+            animateNextMatch();
+        });
+
+        // --- ŞƏKİL YÜKLƏMƏ ---
+        downloadBtn.addEventListener('click', () => {
+            const exportArea = document.getElementById('exportArea');
+            const exportHeader = document.getElementById('exportHeader');
+            const exportFooter = document.getElementById('exportFooter');
+            const exportDate = document.getElementById('exportDate');
+
+            const now = new Date();
+            const dateString = now.toLocaleDateString('az-AZ') + " " + String(now.getHours()).padStart(2, '0') + ":" + String(now.getMinutes()).padStart(2, '0');
+            exportDate.textContent = dateString;
+
+            exportArea.classList.add('export-mode');
+            exportHeader.style.display = 'block';
+            exportFooter.style.display = 'block';
+
+            const originalOverflow = document.body.style.overflowX;
+            document.body.style.overflowX = 'visible';
+
+            setTimeout(() => {
+                html2canvas(exportArea, {
+                    scale: 2, 
+                    backgroundColor: '#040812', 
+                    logging: false,
+                    useCORS: true,
+                    windowWidth: 1000 
+                }).then(canvas => {
+                    const link = document.createElement('a');
+                    const fileNameDate = now.toLocaleDateString('az-AZ').replace(/\./g, '-');
+                    link.download = `eFootball_AZ_Puskatma_${fileNameDate}.png`;
+                    link.href = canvas.toDataURL('image/png', 1.0);
+                    link.click();
+
+                    exportArea.classList.remove('export-mode');
+                    exportHeader.style.display = 'none';
+                    exportFooter.style.display = 'none';
+                    document.body.style.overflowX = originalOverflow;
+                }).catch(err => {
+                    console.error("Şəkil yaradılarkən xəta baş verdi:", err);
+                    alert("Şəkli yükləyərkən problem oldu.");
+                    exportArea.classList.remove('export-mode');
+                    exportHeader.style.display = 'none';
+                    exportFooter.style.display = 'none';
+                    document.body.style.overflowX = originalOverflow;
+                });
+            }, 250);
+        });
+    </script>
+</body>
+</html>
